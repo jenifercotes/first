@@ -53,7 +53,8 @@ export default function Home({ go }: { go: (id: ModuleId) => void }) {
       </header>
 
       <p className="kicker">{dateStr}</p>
-      <h1 className="title">{greeting(now.getHours())}{perfil?.nombre ? <>, <em>{perfil.nombre}</em></> : ''}</h1>
+      {/* Decisión JAI TEAM: saludo completo en Playfair Display cursiva, color cacao. */}
+      <h1 className="title greeting">{greeting(now.getHours())}{perfil?.nombre ? `, ${perfil.nombre}` : ''}</h1>
       <p className="subtitle">Soy mi prioridad.</p>
 
       {/* Energía del día */}

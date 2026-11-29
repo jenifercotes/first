@@ -120,9 +120,7 @@ function ExerciseCard({ ex, canLog, today, sets, onRest }: {
       <p className="muted small" style={{ margin: '2px 0 8px' }}>
         {ex.sets} × {ex.reps} · descanso {range(ex.rest_seconds)} s · RIR {range(ex.rir)}
       </p>
-      <p className="small" style={{ margin: '0 0 10px', opacity: 0.85 }}>
-        🎬 {ex.media_url ? <a href={ex.media_url} target="_blank" rel="noreferrer" style={{ color: 'inherit' }}>Ver técnica</a> : 'Vídeo pendiente de verificación'}
-      </p>
+      <Media url={ex.media_url} status={ex.media_status} name={ex.name} />
       {last && (
         <p className="small muted" style={{ margin: '0 0 10px' }}>
           Última vez ({new Date(last.fecha + 'T12:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })}): {last.sets.map((s) => `${s.kg ?? '—'} kg×${s.reps ?? '—'}`).join(' · ')}
@@ -171,6 +169,40 @@ function RestTimer({ t, onClose, onAdd }: { t: { end: number; total: number }; o
       <strong>{Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</strong>
       <button onClick={() => onAdd(30)}>+30 s</button>
       <button onClick={onClose} aria-label="Cerrar temporizador">✕</button>
+    </div>
+  );
+}
+
+/** YouTube → reproductor oficial (youtube-nocookie) bajo demanda + enlace externo de respaldo.
+ *  Otras fuentes (páginas HTML) → se abren fuera con "Ver técnica"; nunca se cargan como vídeo. */
+function ytId(url: string) {
+  const m = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([\w-]{11})/);
+  return m?.[1] ?? null;
+}
+function Media({ url, status, name }: { url: string | null; status?: string; name: string }) {
+  const [open, setOpen] = useState(false);
+  if (!url) return <p className="small muted" style={{ margin: '0 0 10px' }}>🎬 Vídeo pendiente de verificación</p>;
+  const id = ytId(url);
+  const host = new URL(url).hostname.replace(/^www\./, '');
+  return (
+    <div style={{ margin: '0 0 10px' }}>
+      <div className="row wrap" style={{ gap: 8 }}>
+        {id ? (
+          <button className="btn ghost sm" onClick={() => setOpen(!open)} aria-expanded={open}>{open ? 'Ocultar vídeo' : '▶ Ver técnica'}</button>
+        ) : (
+          <a className="btn ghost sm" href={url} target="_blank" rel="noreferrer" style={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}>Ver técnica ↗</a>
+        )}
+        <span className="small muted">{id ? 'YouTube' : host}{status?.includes('pending') ? ' · por probar' : ''}</span>
+      </div>
+      {id && open && (
+        <>
+          <div className="video">
+            <iframe src={`https://www.youtube-nocookie.com/embed/${id}?playsinline=1&rel=0`} title={`Técnica: ${name}`} loading="lazy"
+              allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
+          </div>
+          <a className="small" href={url} target="_blank" rel="noreferrer" style={{ color: 'inherit' }}>¿No se reproduce? Abrir en YouTube ↗</a>
+        </>
+      )}
     </div>
   );
 }

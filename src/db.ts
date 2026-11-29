@@ -13,7 +13,7 @@ import Dexie, { type Table } from 'dexie';
  */
 
 export const SCHEMA_VERSION = 2;
-export const APP_VERSION = '0.2.0-faseB';
+export const APP_VERSION = '0.2.1';
 
 export type Nullable<T> = T | null;
 
