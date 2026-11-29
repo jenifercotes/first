@@ -28,7 +28,9 @@ public/            Iconos PWA (F1. sobre terracota)
 
 ---
 
-# /RELEVO · v0.2.1 · 29/11/2026
+# /RELEVO · v0.2.2 · 29/11/2026
+
+**v0.2.2:** actualización automática de la PWA corregida (skipWaiting + clientsClaim + comprobación al volver a la app); verificada en el iPhone de la usuaria. Saludo: inicial del nombre en Playfair recta (la J cursiva se leía como T), resto en cursiva cacao.
 
 **Cambios realizados**
 - Saludo de HOME en Playfair Display cursiva completa, color cacao #58382D (decisión tipográfica aprobada). Fuente cargada y verificada (document.fonts ✓). La J cursiva desciende bajo la línea base con gancho; la T no: son distinguibles. Sin cambios de voz (no existe saludo hablado; punto 6 del documento de requisitos descartado según la decisión definitiva).
