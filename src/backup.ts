@@ -106,8 +106,9 @@ export async function importAll(raw: unknown): Promise<{ ok: boolean; errores: s
   if (errores.length) return { ok: false, errores };
   const f = raw as ExportFile;
 
-  const previa = await internalBackup('antes de importar');
-  downloadJSON(previa, `f1rst-copia-previa-${Date.now()}.json`);
+  // Copia interna (restaurable desde Ajustes). Sin descarga automática:
+  // en el iPhone, una descarga dentro de la app instalada abre un visor que bloquea la pantalla.
+  await internalBackup('antes de importar');
 
   const tables = EXPORT_TABLES.map((t) => db.table(t));
   await db.transaction('rw', tables, async () => {

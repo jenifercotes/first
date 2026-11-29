@@ -33,10 +33,10 @@ export default function Settings() {
       const isPlan = !!(raw && (raw.recipes || raw.week));
       if (!confirm(isPlan
         ? 'Se cargará este plan y sustituirá al plan anterior. Tus registros (comidas, entrenos, agua, diario) no se modifican. ¿Continuar?'
-        : 'Importar reemplazará los datos actuales por los del archivo. Antes se descargará una copia de seguridad de lo que tienes ahora. ¿Continuar?')) return;
+        : 'Importar reemplazará los datos actuales por los del archivo. Antes se guardará una copia interna de lo que tienes ahora (restaurable abajo). ¿Continuar?')) return;
       const r = await importAll(raw);
       setMsg(r.ok
-        ? { ok: true, text: r.tipo ? `Plan de ${r.tipo} cargado. Tus registros siguen intactos.` : 'Importación completada. Se guardó una copia previa.' }
+        ? { ok: true, text: r.tipo ? `Plan de ${r.tipo} cargado. Tus registros siguen intactos.` : 'Importación completada. Se guardó una copia interna previa.' }
         : { ok: false, text: r.errores.join(' ') });
     } catch {
       setMsg({ ok: false, text: 'El archivo no es un JSON válido.' });
@@ -46,7 +46,7 @@ export default function Settings() {
   };
 
   const onRestore = async (id: number, ts: number) => {
-    if (!confirm(`¿Restaurar la copia del ${new Date(ts).toLocaleString('es-ES')}? Antes se guardará una copia del estado actual.`)) return;
+    if (!confirm(`¿Volver al estado del ${new Date(ts).toLocaleString('es-ES')}? Se perderá lo que hayas cargado o registrado después (se guarda una copia interna del estado actual).`)) return;
     const r = await restoreInternal(id);
     setMsg(r.ok ? { ok: true, text: 'Copia restaurada.' } : { ok: false, text: r.errores.join(' ') });
   };
