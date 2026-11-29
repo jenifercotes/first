@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, todayISO } from '../db';
 import { usePerfil } from '../plan';
+import { useNutrition, useTraining, useSubs, dayMeals, sumMacros, recipeLabels, dayTitle, WEEKDAYS, SLOTS, SLOT_ES, fiberTarget } from '../planData';
 import type { ModuleId } from '../modules';
 
 // Separador de miles siempre (es-ES no agrupa 4 cifras por defecto)
@@ -20,8 +21,19 @@ export default function Home({ go }: { go: (id: ModuleId) => void }) {
   const totalMl = (water ?? []).reduce((a, w) => a + w.ml, 0);
   const dayIdx = (now.getDay() + 6) % 7; // 0 = lunes
   const perfil = usePerfil();
-  const T = perfil?.objetivos;
-  const train = perfil?.semana?.[dayIdx];
+  const nut = useNutrition();
+  const tr = useTraining();
+  const subs = useSubs();
+  const meals = useLiveQuery(() => db.rec_meals.where('fecha').equals(today).toArray(), [today]) ?? [];
+  const T = nut
+    ? { kcal: nut.targets.kcal, proteina: nut.targets.protein_g, carbohidratos: nut.targets.carbs_g, grasas: nut.targets.fat_g, fibra: fiberTarget(nut.targets.fiber_g) }
+    : perfil?.objetivos;
+  const train = tr ? { nombre: dayTitle(tr.week[WEEKDAYS[dayIdx]]) } : perfil?.semana?.[dayIdx];
+  const dm = nut ? dayMeals(nut, subs, today) : null;
+  const eaten = sumMacros(meals.map((m) => m.macros));
+  const nextSlot = dm ? SLOTS.find((s) => !meals.some((m) => m.slot === s)) : undefined;
+  const nextRid = nextSlot && dm ? dm.meals[nextSlot] : null;
+  const labels = nut ? recipeLabels(nut) : {};
 
   const addWater = () => db.rec_water.add({ fecha: today, ml: 250, ts: Date.now() });
   const undoWater = async () => {
@@ -49,26 +61,26 @@ export default function Home({ go }: { go: (id: ModuleId) => void }) {
         <p className="label" id="h-energia">Energía del día</p>
         <div className="row spread">
           <div>
-            <span className="big-num">—</span>
+            <span className="big-num">{meals.length ? fmt.format(eaten.t.kcal) : '—'}</span>
             <span className="unit">{T ? `/ ${fmt.format(T.kcal)} kcal` : 'kcal'}</span>
           </div>
         </div>
         <div className="grid-2" style={{ marginTop: 14, gridTemplateColumns: 'repeat(4,1fr)', gap: 8 }}>
           {[
-            ['Prot.', T?.proteina],
-            ['Carb.', T?.carbohidratos],
-            ['Grasa', T?.grasas],
-            ['Fibra', T?.fibra],
-          ].map(([k, v]) => (
+            ['Prot.', T?.proteina, eaten.t.protein_g],
+            ['Carb.', T?.carbohidratos, eaten.t.carbs_g],
+            ['Grasa', T?.grasas, eaten.t.fat_g],
+            ['Fibra', T?.fibra, eaten.t.fiber_g],
+          ].map(([k, v, e]) => (
             <div key={k as string} className="small">
               <div className="muted">{k}</div>
-              <strong style={{ whiteSpace: 'nowrap' }}>{v != null ? `— / ${v} g` : '—'}</strong>
+              <strong style={{ whiteSpace: 'nowrap' }}>{meals.length ? Math.round(e as number) : '—'}{v != null ? ` / ${v} g` : ''}</strong>
             </div>
           ))}
         </div>
-        <p className="empty" style={{ marginTop: 14 }}>
-          {T ? 'El consumo aparecerá cuando se cargue el menú aprobado (Fase B).' : 'Carga tu plan personal en Ajustes para ver tus objetivos.'}
-        </p>
+        {!T && <p className="empty" style={{ marginTop: 14 }}>Carga tu menú en Ajustes para ver tus objetivos.</p>}
+        {T && !meals.length && <p className="muted small" style={{ margin: '12px 0 0' }}>Registra tus comidas en FUEL para ver tu consumo real.</p>}
+        {eaten.unknown > 0 && <p className="muted small" style={{ margin: '12px 0 0' }}>+ {eaten.unknown} comida(s) flexible(s) sin datos.</p>}
       </section>
 
       <div className="grid-2" style={{ marginBottom: 14 }}>
@@ -81,7 +93,11 @@ export default function Home({ go }: { go: (id: ModuleId) => void }) {
         </section>
         <section className="card" aria-labelledby="h-meal">
           <p className="label" id="h-meal">Próxima comida</p>
-          <p className="muted small" style={{ margin: 0 }}>Sin menú cargado todavía.</p>
+          {!nut ? <p className="muted small" style={{ margin: 0 }}>Sin menú cargado todavía.</p>
+            : !dm ? <p className="muted small" style={{ margin: 0 }}>Hoy no hay menú planificado{nut.days[0] && today < nut.days[0].date ? `. Empieza el ${new Date(nut.days[0].date + 'T12:00').toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric' })}` : ''}.</p>
+            : !nextSlot ? <p className="muted small" style={{ margin: 0 }}>¡Todo registrado hoy! ✓</p>
+            : <><h2 style={{ fontSize: 18 }}>{SLOT_ES[nextSlot]}</h2><p className="small" style={{ margin: '2px 0 10px' }}>{nextRid ? labels[nextRid] : 'Comida flexible'}</p>
+                <button className="btn ghost" style={{ minHeight: 40, padding: '0 14px', fontSize: 14 }} onClick={() => go('fuel')}>Ver FUEL</button></>}
         </section>
       </div>
 
@@ -90,7 +106,7 @@ export default function Home({ go }: { go: (id: ModuleId) => void }) {
         <p className="label" id="h-agua">Hidratación</p>
         <div>
           <span className="big-num">{fmt.format(totalMl)}</span>
-          <span className="unit">ml · {(water ?? []).length} vasos</span>
+          <span className="unit">ml · {(water ?? []).length} {(water ?? []).length === 1 ? "vaso" : "vasos"}</span>
         </div>
         <div className="row" style={{ marginTop: 14 }}>
           <button className="btn" onClick={addWater}>+ 250 ml</button>

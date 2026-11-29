@@ -12,8 +12,8 @@ import Dexie, { type Table } from 'dexie';
  * Valores nutricionales desconocidos = null (nunca 0).
  */
 
-export const SCHEMA_VERSION = 1;
-export const APP_VERSION = '0.1.0-faseA';
+export const SCHEMA_VERSION = 2;
+export const APP_VERSION = '0.2.0-faseB';
 
 export type Nullable<T> = T | null;
 
@@ -67,6 +67,32 @@ export interface CareEntry {
   actualizado: number;
 }
 
+/** Consumo real. Los macros se guardan como foto en el momento del registro:
+ *  reimportar o corregir el plan NUNCA altera el historial. null = desconocido. */
+export interface MealLog {
+  id?: number;
+  fecha: string;
+  slot: 'breakfast' | 'lunch' | 'snack' | 'dinner' | 'extra';
+  recipeId: string | null;
+  nombre: string;
+  macros: { kcal: number; protein_g: number; carbs_g: number; fat_g: number; fiber_g: number } | null;
+  segunPlan: boolean;
+  ts: number;
+}
+/** Serie de entrenamiento registrada. */
+export interface SetLog {
+  id?: number;
+  fecha: string;
+  ejercicio: string;
+  serie: number;
+  kg: number | null;
+  reps: number | null;
+  rir: number | null;
+  dolor: number | null;
+  notas: string;
+  ts: number;
+}
+
 // ── Meta ────────────────────────────────────────────────────
 export interface MetaRow {
   key: string;
@@ -85,6 +111,8 @@ class F1rstDB extends Dexie {
   plan_routine!: Table<PlanRoutineDay, string>;
   rec_water!: Table<WaterEntry, number>;
   rec_care!: Table<CareEntry, string>;
+  rec_meals!: Table<MealLog, number>;
+  rec_sets!: Table<SetLog, number>;
   meta!: Table<MetaRow, string>;
   backups!: Table<BackupRow, number>;
 
@@ -99,6 +127,10 @@ class F1rstDB extends Dexie {
       meta: 'key',
       backups: '++id, ts',
     });
+    this.version(2).stores({
+      rec_meals: '++id, fecha, [fecha+slot]',
+      rec_sets: '++id, fecha, ejercicio, [ejercicio+fecha]',
+    });
   }
 }
 
@@ -111,6 +143,8 @@ export const EXPORT_TABLES = [
   'plan_routine',
   'rec_water',
   'rec_care',
+  'rec_meals',
+  'rec_sets',
   'meta',
 ] as const;
 

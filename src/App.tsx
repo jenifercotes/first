@@ -4,6 +4,8 @@ import Home from './screens/Home';
 import Care from './screens/Care';
 import Settings from './screens/Settings';
 import Placeholder from './screens/Placeholder';
+import Fuel from './screens/Fuel';
+import Train from './screens/Train';
 import { requestPersistence } from './db';
 
 function readHash(): ModuleId {
@@ -46,7 +48,9 @@ export default function App() {
         {route === 'home' && <Home go={go} />}
         {route === 'care' && <Care />}
         {route === 'settings' && <Settings />}
-        {!['home', 'care', 'settings'].includes(route) && <Placeholder id={route} />}
+        {route === 'fuel' && <Fuel />}
+        {route === 'train' && <Train />}
+        {!['home', 'care', 'settings', 'fuel', 'train'].includes(route) && <Placeholder id={route} />}
       </main>
 
       <nav className="nav" aria-label="Navegación principal">

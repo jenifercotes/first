@@ -1,4 +1,5 @@
 import { db, EXPORT_TABLES, SCHEMA_VERSION, APP_VERSION, todayISO } from './db';
+import { detectPlan, validateNutrition, validateTraining, type NutritionPlan, type TrainingPlan } from './planData';
 
 export interface ExportFile {
   app: 'F1RST.';
@@ -84,7 +85,23 @@ export async function internalBackup(motivo: string) {
  * Importa una copia completa.
  * 1) valida, 2) copia de seguridad interna + descarga, 3) reemplaza en una transacción.
  */
-export async function importAll(raw: unknown): Promise<{ ok: boolean; errores: string[] }> {
+export async function importAll(raw: unknown): Promise<{ ok: boolean; errores: string[]; tipo?: string }> {
+  // Planes de ChatGPT: solo reemplazan el plan; los registros personales no se tocan.
+  const tipo = detectPlan(raw);
+  if (tipo) {
+    const errs = tipo === 'nutricion' ? validateNutrition(raw as NutritionPlan) : validateTraining(raw as TrainingPlan);
+    if (errs.length) return { ok: false, errores: errs };
+    await internalBackup(`antes de importar plan de ${tipo}`);
+    await db.meta.put({ key: tipo === 'nutricion' ? 'plan_nutricion' : 'plan_entreno', value: raw });
+    if (tipo === 'nutricion') {
+      // Las sustituciones de días que ya no existen en el plan nuevo se descartan.
+      const p = raw as NutritionPlan;
+      const subs = ((await db.meta.get('sustituciones'))?.value ?? {}) as Record<string, string>;
+      const keep = Object.fromEntries(Object.entries(subs).filter(([k, v]) => p.days.some((d) => d.date === k.split('|')[0]) && p.recipes[v]));
+      await db.meta.put({ key: 'sustituciones', value: keep });
+    }
+    return { ok: true, errores: [], tipo };
+  }
   const errores = validateExport(raw);
   if (errores.length) return { ok: false, errores };
   const f = raw as ExportFile;

@@ -3,9 +3,12 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db, APP_VERSION, SCHEMA_VERSION, requestPersistence } from '../db';
 import { exportAll, importAll, restoreInternal } from '../backup';
 import { usePerfil, savePerfil } from '../plan';
+import { useNutrition, useTraining } from '../planData';
 
 export default function Settings() {
   const perfil = usePerfil();
+  const nut = useNutrition();
+  const tr = useTraining();
   const [persisted, setPersisted] = useState<boolean | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -27,9 +30,14 @@ export default function Settings() {
     if (!f) return;
     try {
       const raw = JSON.parse(await f.text());
-      if (!confirm('Importar reemplazará los datos actuales por los del archivo. Antes se descargará una copia de seguridad de lo que tienes ahora. ¿Continuar?')) return;
+      const isPlan = !!(raw && (raw.recipes || raw.week));
+      if (!confirm(isPlan
+        ? 'Se cargará este plan y sustituirá al plan anterior. Tus registros (comidas, entrenos, agua, diario) no se modifican. ¿Continuar?'
+        : 'Importar reemplazará los datos actuales por los del archivo. Antes se descargará una copia de seguridad de lo que tienes ahora. ¿Continuar?')) return;
       const r = await importAll(raw);
-      setMsg(r.ok ? { ok: true, text: 'Importación completada. Se guardó una copia previa.' } : { ok: false, text: r.errores.join(' ') });
+      setMsg(r.ok
+        ? { ok: true, text: r.tipo ? `Plan de ${r.tipo} cargado. Tus registros siguen intactos.` : 'Importación completada. Se guardó una copia previa.' }
+        : { ok: false, text: r.errores.join(' ') });
     } catch {
       setMsg({ ok: false, text: 'El archivo no es un JSON válido.' });
     } finally {
@@ -56,7 +64,8 @@ export default function Settings() {
         <input id="nombre" type="text" autoComplete="given-name" defaultValue={perfil?.nombre ?? ''} key={perfil?.nombre ?? 'x'}
           onBlur={(e) => savePerfil({ nombre: e.target.value.trim() || undefined })} placeholder="Para el saludo de HOME" />
         <p className="muted small" style={{ margin: '10px 0 0' }}>
-          Plan personal: {perfil?.objetivos ? <strong>cargado ✓</strong> : 'sin cargar. Importa tu archivo de plan personal con "Importar JSON".'}
+          Menú: <strong>{nut ? `cargado ✓ (${nut.days.length} días)` : 'sin cargar'}</strong> · Entreno: <strong>{tr ? 'cargado ✓' : 'sin cargar'}</strong><br />
+          Importa con "Importar JSON" los archivos de ChatGPT (NUTRITION y TRAINING_PLAN).
         </p>
       </section>
 
