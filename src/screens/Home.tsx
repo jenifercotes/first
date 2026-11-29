@@ -54,7 +54,11 @@ export default function Home({ go }: { go: (id: ModuleId) => void }) {
 
       <p className="kicker">{dateStr}</p>
       {/* Decisión JAI TEAM: saludo completo en Playfair Display cursiva, color cacao. */}
-      <h1 className="title greeting">{greeting(now.getHours())}{perfil?.nombre ? `, ${perfil.nombre}` : ''}</h1>
+      {/* La J cursiva de Playfair se confunde con una T: la inicial va en Playfair recta (misma fuente). */}
+      <h1 className="title greeting">
+        {greeting(now.getHours())}
+        {perfil?.nombre ? <>, <span className="initial">{perfil.nombre[0]}</span>{perfil.nombre.slice(1)}</> : ''}
+      </h1>
       <p className="subtitle">Soy mi prioridad.</p>
 
       {/* Energía del día */}
