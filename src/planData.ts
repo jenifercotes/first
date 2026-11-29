@@ -21,6 +21,23 @@ export interface Recipe {
   ingredients: { food_id: string; grams: number }[];
   steps: string;
   nutrition: Macros;
+  prep_min?: number | null; cook_min?: number | null; total_min?: number | null;
+  difficulty?: 'easy' | 'medium' | 'hard' | null;
+  meal_types?: Slot[];
+  image_url?: string | null; image_alt?: string | null; image_source?: string | null;
+  image_credit?: string | null; image_license?: string | null; image_status?: string | null;
+}
+
+export const DIFF_ES: Record<string, string> = { easy: 'Fácil', medium: 'Media', hard: 'Alta' };
+
+/** Imagen de una receta. Las rutas relativas del pack (images/<id>.webp) se sirven
+ *  desde la propia app (public/images/recipes) y quedan disponibles sin conexión. */
+export function recipeImage(r: Recipe | null | undefined): string | null {
+  const u = r?.image_url;
+  if (!u) return null;
+  if (/^(https?:|data:|blob:)/.test(u)) return u;
+  const file = u.split('/').pop();
+  return file ? `./images/recipes/${file}` : null;
 }
 export interface NutritionPlan {
   schema_version: string;

@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, todayISO, type MealLog } from '../db';
+import RecipeImage from '../RecipeImage';
 import {
   useNutrition, useSubs, useMeta, dayMeals, sumMacros, slotOptions, recipeLabels, isRobot,
-  foodName, fmt0, fiberTarget, SLOTS, SLOT_ES, type Slot, type NutritionPlan, type Macros,
+  foodName, fmt0, fiberTarget, SLOTS, SLOT_ES, DIFF_ES, type Slot, type NutritionPlan, type Macros,
 } from '../planData';
 
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
@@ -107,16 +108,18 @@ export default function Fuel() {
             const r = rid ? plan.recipes[rid] : null;
             const lg = loggedSlot(s);
             return (
-              <button key={s} className="card meal" onClick={() => setOpen({ slot: s, recipeId: rid })}>
-                <div className="row spread">
-                  <p className="label" style={{ margin: 0 }}>{SLOT_ES[s]}{dm.subbed.includes(s) ? ' · sustituida' : ''}</p>
-                  {lg && <span className="pill">✓ {lg.segunPlan ? 'Comido' : 'Registrado'}</span>}
+              <button key={s} className="card meal meal-photo" onClick={() => setOpen({ slot: s, recipeId: rid })}>
+                <RecipeImage r={r} label={r ? labels[rid!] : 'Comida flexible'} className="meal-img" />
+                <div className="meal-body">
+                  <div className="row spread">
+                    <p className="label" style={{ margin: 0 }}>{SLOT_ES[s]}{dm.subbed.includes(s) ? ' · sust.' : ''}</p>
+                    {lg ? <span className="pill">✓</span> : favs.includes(rid ?? '') ? <span aria-label="Favorita">★</span> : null}
+                  </div>
+                  <h3>{r ? labels[rid!] : 'Comida flexible'}</h3>
+                  <p className="muted small" style={{ margin: 0 }}>
+                    {r ? `${fmt0(r.nutrition.kcal)} kcal · ${Math.round(r.nutrition.protein_g)} g prot${r.total_min ? ` · ${r.total_min} min` : ''}${isRobot(r) ? ' · MC' : ''}` : 'Sin valores nutricionales'}
+                  </p>
                 </div>
-                <h3>{r ? labels[rid!] : 'Comida flexible'}</h3>
-                <p className="muted small" style={{ margin: 0 }}>
-                  {r ? `${fmt0(r.nutrition.kcal)} kcal · ${Math.round(r.nutrition.protein_g)} g prot${isRobot(r) ? ' · Monsieur Cuisine' : ''}` : 'Sin valores nutricionales'}
-                  {favs.includes(rid ?? '') && ' · ★'}
-                </p>
               </button>
             );
           })}
@@ -127,7 +130,10 @@ export default function Fuel() {
         <section className="card">
           <p className="label">Favoritas ★</p>
           {favs.filter((f) => plan.recipes[f]).map((f) => (
-            <div key={f} className="small" style={{ padding: '7px 0', borderBottom: '1px solid var(--line)' }}>{labels[f]} · {fmt0(plan.recipes[f].nutrition.kcal)} kcal</div>
+            <div key={f} className="row small" style={{ padding: '7px 0', borderBottom: '1px solid var(--line)', gap: 12 }}>
+              <RecipeImage r={plan.recipes[f]} label={labels[f]} className="thumb" />
+              <span>{labels[f]} · {fmt0(plan.recipes[f].nutrition.kcal)} kcal</span>
+            </div>
           ))}
         </section>
       )}
@@ -192,6 +198,8 @@ function RecipeSheet({ plan, labels, date, slot, recipeId, log, favs, subbed, on
       <div className="sheet-backdrop" onClick={onClose} />
       <div className="sheet recipe" role="dialog" aria-label={r ? labels[recipeId!] : 'Comida flexible'}>
         <div className="grab" />
+        {r && <RecipeImage r={r} label={labels[recipeId!]} className="hero" />}
+        {r?.image_source?.toLowerCase().includes('ai') && <p className="img-note">Imagen ilustrativa generada por IA: no representa las cantidades exactas.</p>}
         <div className="row spread">
           <p className="kicker" style={{ margin: 0 }}>{SLOT_ES[slot]}</p>
           <button className="icon-btn" aria-label="Cerrar" onClick={onClose}>✕</button>
@@ -202,6 +210,8 @@ function RecipeSheet({ plan, labels, date, slot, recipeId, log, favs, subbed, on
           <>
             <div className="row wrap" style={{ gap: 6, margin: '6px 0 14px' }}>
               {isRobot(r) && <span className="pill">Monsieur Cuisine</span>}
+              {r.total_min != null && <span className="pill">{r.total_min} min{r.prep_min != null && r.cook_min ? ` (${r.prep_min}+${r.cook_min})` : ''}</span>}
+              {r.difficulty && <span className="pill">{DIFF_ES[r.difficulty] ?? r.difficulty}</span>}
               <span className="pill">{r.servings} ración</span>
               <span className="pill">Valores estimados</span>
             </div>

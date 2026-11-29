@@ -28,7 +28,8 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,png,svg,woff2}'],
+        globPatterns: ['**/*.{js,css,html,png,svg,woff2,webp}'],
+        maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         globIgnores: ['**/*cyrillic*', '**/*vietnamese*', '**/*greek*'],
         navigateFallback: 'index.html',
         skipWaiting: true,

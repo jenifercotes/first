@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, todayISO } from '../db';
 import { usePerfil } from '../plan';
+import RecipeImage from '../RecipeImage';
 import { useNutrition, useTraining, useSubs, dayMeals, sumMacros, recipeLabels, dayTitle, WEEKDAYS, SLOTS, SLOT_ES, fiberTarget } from '../planData';
 import type { ModuleId } from '../modules';
 
@@ -101,7 +102,8 @@ export default function Home({ go }: { go: (id: ModuleId) => void }) {
           {!nut ? <p className="muted small" style={{ margin: 0 }}>Sin menú cargado todavía.</p>
             : !dm ? <p className="muted small" style={{ margin: 0 }}>Hoy no hay menú planificado{nut.days[0] && today < nut.days[0].date ? `. Empieza el ${new Date(nut.days[0].date + 'T12:00').toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric' })}` : ''}.</p>
             : !nextSlot ? <p className="muted small" style={{ margin: 0 }}>¡Todo registrado hoy! ✓</p>
-            : <><h2 style={{ fontSize: 18 }}>{SLOT_ES[nextSlot]}</h2><p className="small" style={{ margin: '2px 0 10px' }}>{nextRid ? labels[nextRid] : 'Comida flexible'}</p>
+            : <><RecipeImage r={nextRid ? nut.recipes[nextRid] : null} label={nextRid ? labels[nextRid] : 'Comida flexible'} className="home-img" />
+                <h2 style={{ fontSize: 18 }}>{SLOT_ES[nextSlot]}</h2><p className="small" style={{ margin: '2px 0 10px' }}>{nextRid ? labels[nextRid] : 'Comida flexible'}</p>
                 <button className="btn ghost" style={{ minHeight: 40, padding: '0 14px', fontSize: 14 }} onClick={() => go('fuel')}>Ver FUEL</button></>}
         </section>
       </div>

@@ -265,3 +265,16 @@ details > summary::after { content: ' ▾'; }
 .video { position: relative; aspect-ratio: 16 / 9; margin: 10px 0 6px; border-radius: 14px; overflow: hidden; background: #000; }
 .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .title.greeting .initial { font-style: normal; }
+
+/* ── Imágenes de recetas ── */
+.rimg { display: block; object-fit: cover; background: var(--surface-2); }
+.rimg-ph { display: grid; place-items: center; background: linear-gradient(135deg, #d79b7e, #ba6548 60%, #9e4f35); color: rgba(248,239,229,.85);
+  font: italic 500 34px var(--font-display); }
+.meal-photo { display: flex; gap: 14px; padding: 12px; align-items: center; }
+.meal-img { width: 92px; height: 92px; border-radius: 14px; flex: none; }
+.meal-body { flex: 1; min-width: 0; }
+.meal-body h3 { font-size: 18px; margin: 4px 0 2px; }
+.thumb { width: 44px; height: 44px; border-radius: 10px; flex: none; font-size: 18px; }
+.home-img { width: 100%; aspect-ratio: 4 / 3; border-radius: 12px; margin: 6px 0 8px; font-size: 28px; }
+.sheet .hero { width: calc(100% + 40px); margin: -4px -20px 8px; aspect-ratio: 4 / 3; max-height: 300px; border-radius: 0; }
+.img-note { font-size: 11px; color: #6e5144; margin: 0 0 10px; }
