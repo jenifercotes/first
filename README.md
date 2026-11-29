@@ -40,7 +40,10 @@ public/            Iconos PWA (F1. sobre terracota)
 
 **Verificación de los datos de ChatGPT (con código)**
 - 33/33 recetas: macros = suma de ingredientes ✓ · 32/32 días: totales correctos ✓ · 5/5 listas de compra cuadran con el menú ✓
-- ⚠️ **0 de 28 días completos dentro del rango 1.750–1.850 kcal.** Mín. 1.898 · máx. 2.283 · media 2.107 kcal. No se ha modificado: decisión de ChatGPT/usuaria.
+- v1 (NUTRITION_DECEMBER): 0/28 días en rango (media 2.107 kcal) → devuelto a ChatGPT.
+- **v2 (NUTRITION_DECEMBER_CORREGIDO) verificada:** 28/28 días en 1.750–1.850 (mín. 1.762 · máx. 1.842 · media 1.804) · prot 128,6 · carb 163,1 · grasa 61,4 g · mismos IDs y calendario · bacalao intacto · recetas, totales y 5 listas de compra cuadran ✓
+- Nota menor: fibra media 34,8 g (24 de 28 días por encima de 25–30 g). Por encima, no por debajo; a criterio de ChatGPT.
+- Prueba: importar v2 sobre v1 actualiza el plan (30/11: 1.796 kcal) y el consumo ya registrado conserva sus valores originales ✓
 - Recetas con nombre repetido (yb/ya/yn, ea/et/eq, sn/sa/sb/sc/sw, cz/ck/cm): la app añade automáticamente el ingrediente diferenciador al nombre.
 - `tomato` vs `freshTomato`: se muestran como "Tomate" y "Tomate fresco". Confirmar si `tomato` es triturado/tomate frito.
 
@@ -52,7 +55,7 @@ public/            Iconos PWA (F1. sobre terracota)
 - Reimportar conserva el consumo ✓ · Exportación incluye comidas y series ✓ · Fase A sin regresiones ✓ · 0 errores de consola
 
 **Decisiones pendientes**
-1. ChatGPT: ajustar el menú al rango 1.750–1.850 kcal (o confirmar el rango).
+1. ~~Ajustar menú al rango~~ ✓ resuelto en v2.
 2. ChatGPT: recetas de TREATS (pendientes de consolidación).
 3. ChatGPT: check-in semanal usa escalas 0–10 y horas de sueño; CARE diario usa 1–5. ¿Unificar?
 4. Fuente de vídeos de ejercicios.
